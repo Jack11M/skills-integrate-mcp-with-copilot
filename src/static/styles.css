@@ -28,6 +28,40 @@ header h1 {
   margin-bottom: 10px;
 }
 
+#auth-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+#login-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#login-form.hidden {
+  display: none;
+}
+
+#login-form input {
+  width: min(100%, 180px);
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+#message {
+  margin-bottom: 20px;
+  padding: 10px;
+  border-radius: 4px;
+}
+
 main {
   display: flex;
   flex-wrap: wrap;

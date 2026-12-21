@@ -10,7 +10,20 @@
     <header>
       <h1>Mergington High School</h1>
       <h2>Extracurricular Activities</h2>
+      <div id="auth-controls">
+        <button id="login-toggle" type="button">Teacher Login</button>
+        <form id="login-form" class="hidden">
+          <label for="teacher-username">Username:</label>
+          <input id="teacher-username" name="username" autocomplete="username" required />
+          <label for="teacher-password">Password:</label>
+          <input id="teacher-password" name="password" type="password" autocomplete="current-password" required />
+          <button type="submit">Log In</button>
+        </form>
+        <button id="logout-button" class="hidden" type="button">Log Out</button>
+      </div>
     </header>
+
+    <div id="message" class="hidden" role="status" aria-live="polite"></div>
 
     <main>
       <section id="activities-container">
@@ -21,7 +34,7 @@
         </div>
       </section>
 
-      <section id="signup-container">
+      <section id="signup-container" class="hidden">
         <h3>Sign Up for an Activity</h3>
         <form id="signup-form">
           <div class="form-group">
@@ -37,7 +50,6 @@
           </div>
           <button type="submit">Sign Up</button>
         </form>
-        <div id="message" class="hidden"></div>
       </section>
     </main>
 
