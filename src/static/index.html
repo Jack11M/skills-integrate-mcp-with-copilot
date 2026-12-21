@@ -3,60 +3,191 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a8d83e" />
     <title>Mergington High School Activities</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <header>
-      <h1>Mergington High School</h1>
-      <h2>Extracurricular Activities</h2>
-      <div id="auth-controls">
-        <button id="login-toggle" type="button">Teacher Login</button>
-        <form id="login-form" class="hidden">
-          <label for="teacher-username">Username:</label>
-          <input id="teacher-username" name="username" autocomplete="username" required />
-          <label for="teacher-password">Password:</label>
-          <input id="teacher-password" name="password" type="password" autocomplete="current-password" required />
-          <button type="submit">Log In</button>
-        </form>
-        <button id="logout-button" class="hidden" type="button">Log Out</button>
+    <header class="site-header">
+      <div class="brand">
+        <p class="eyebrow">Mergington High School</p>
+        <h1>Find your next activity</h1>
       </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="button button-outline" type="button" aria-label="Switch color theme">
+          Dark mode
+        </button>
+        <button id="login-toggle" class="button" type="button">Teacher login</button>
+        <button id="profile-button" class="button button-outline hidden" type="button">My profile</button>
+        <button id="logout-button" class="button button-outline hidden" type="button">Log out</button>
+      </div>
+      <form id="login-form" class="login-form hidden">
+        <label>
+          Username
+          <input id="teacher-username" name="username" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input id="teacher-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="button" type="submit">Log in</button>
+      </form>
     </header>
 
-    <div id="message" class="hidden" role="status" aria-live="polite"></div>
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
 
     <main>
-      <section id="activities-container">
-        <h3>Available Activities</h3>
-        <div id="activities-list">
-          <!-- Activities will be loaded here -->
+      <section class="filter-panel" aria-label="Find activities">
+        <label class="search-control" for="activity-search">
+          Search activities
+          <input id="activity-search" type="search" placeholder="Search by name or description" />
+        </label>
+        <label for="category-filter">
+          Category
+          <select id="category-filter">
+            <option value="">All categories</option>
+          </select>
+        </label>
+        <label for="sort-order">
+          Sort by
+          <select id="sort-order">
+            <option value="name">Name</option>
+            <option value="time">Start time</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="activity-section" aria-labelledby="activity-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Explore</p>
+            <h2 id="activity-heading">Available activities</h2>
+          </div>
+          <span id="activity-count" class="activity-count"></span>
+        </div>
+        <div id="activities-list" class="activities-grid" aria-live="polite">
           <p>Loading activities...</p>
         </div>
       </section>
 
-      <section id="signup-container" class="hidden">
-        <h3>Sign Up for an Activity</h3>
-        <form id="signup-form">
-          <div class="form-group">
-            <label for="email">Student Email:</label>
-            <input type="email" id="email" required placeholder="your-email@mergington.edu" />
+      <section id="admin-panel" class="admin-panel hidden" aria-labelledby="admin-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Staff tools</p>
+            <h2 id="admin-heading">Administration</h2>
           </div>
-          <div class="form-group">
-            <label for="activity">Select Activity:</label>
-            <select id="activity" required>
-              <option value="">-- Select an activity --</option>
-              <!-- Activity options will be loaded here -->
-            </select>
+          <button id="add-activity-button" class="button" type="button">Add activity</button>
+        </div>
+        <p id="account-config-warning" class="message hidden">
+          Account edits require TEACHER_ACCOUNTS_FILE to point to a writable JSON file outside the repository.
+        </p>
+        <div class="admin-columns">
+          <div>
+            <h3>Activity records</h3>
+            <div id="admin-activities-list" class="admin-list"></div>
           </div>
-          <button type="submit">Sign Up</button>
-        </form>
+          <div>
+            <div class="section-heading compact-heading">
+              <h3>Teacher accounts</h3>
+              <button id="add-teacher-button" class="button button-small" type="button">Add teacher</button>
+            </div>
+            <div id="admin-teachers-list" class="admin-list"></div>
+          </div>
+        </div>
       </section>
     </main>
+
+    <dialog id="registration-dialog" class="app-dialog">
+      <form id="registration-form" class="dialog-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">Teacher action</p>
+        <h2>Register a student</h2>
+        <p id="registration-activity"></p>
+        <label for="student-email">Student email</label>
+        <input id="student-email" type="email" placeholder="student@mergington.edu" required />
+        <div class="dialog-actions">
+          <button class="button button-outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button" type="submit">Register student</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="profile-dialog" class="app-dialog">
+      <form id="profile-form" class="dialog-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">Account</p>
+        <h2>My profile</h2>
+        <p id="profile-identity"></p>
+        <label for="profile-display-name">Display name</label>
+        <input id="profile-display-name" required maxlength="80" />
+        <div class="dialog-actions">
+          <button class="button button-outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button" type="submit">Save profile</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="activity-dialog" class="app-dialog">
+      <form id="activity-form" class="dialog-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">Administration</p>
+        <h2 id="activity-form-heading">Add activity</h2>
+        <input id="activity-original-name" type="hidden" />
+        <label for="activity-name">Activity name</label>
+        <input id="activity-name" required maxlength="80" />
+        <label for="activity-description">Description</label>
+        <textarea id="activity-description" required maxlength="500" rows="3"></textarea>
+        <label for="activity-schedule">Schedule details</label>
+        <input id="activity-schedule" required maxlength="160" />
+        <div class="form-row">
+          <label for="activity-start-time">Start time
+            <input id="activity-start-time" type="time" required />
+          </label>
+          <label for="activity-category">Category
+            <select id="activity-category" required>
+              <option>Academic</option>
+              <option>Arts</option>
+              <option>Sports</option>
+              <option>Technology</option>
+            </select>
+          </label>
+          <label for="activity-capacity">Maximum participants
+            <input id="activity-capacity" type="number" min="1" max="500" required />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button" type="submit">Save activity</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="teacher-dialog" class="app-dialog">
+      <form id="teacher-form" class="dialog-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">Administration</p>
+        <h2>Add teacher account</h2>
+        <label for="new-teacher-username">Username</label>
+        <input id="new-teacher-username" required minlength="3" maxlength="64" pattern="[A-Za-z0-9._-]+" />
+        <label for="new-teacher-name">Display name</label>
+        <input id="new-teacher-name" required maxlength="80" />
+        <label for="new-teacher-role">Role</label>
+        <select id="new-teacher-role">
+          <option value="teacher">Teacher</option>
+          <option value="admin">Administrator</option>
+        </select>
+        <label for="new-teacher-password">Initial password (12 characters minimum)</label>
+        <input id="new-teacher-password" type="password" required minlength="12" autocomplete="new-password" />
+        <div class="dialog-actions">
+          <button class="button button-outline" type="button" data-close-dialog>Cancel</button>
+          <button class="button" type="submit">Create account</button>
+        </div>
+      </form>
+    </dialog>
 
     <footer>
       <p>&copy; 2026 Mergington High School</p>
     </footer>
-
-    <script src="app.js"></script>
+    <script src="/static/app.js"></script>
   </body>
 </html>
